@@ -26,6 +26,26 @@ CTX = b"vim/VIM1/manifest"
 MODES = ("exact", "folded", "cvss")
 CONVERTER = Path(__file__).resolve().parent / "vendor" / "converter.cjs"
 BLOB = "1d9d336bf19d8aa59807761cf02f99f35718748e"
+CORE_SHA256 = "8137cdf0949444f5e7cec215befc9391d768701c9dafc5f93adcf3d0e58ba708"
+MIN_CHUNK = 16384
+GEAR = tuple(int.from_bytes(hashlib.sha256(bytes([i])).digest()[:8], "big") for i in range(256))
+
+def chunks(raw, strategy="fixed"):
+    if strategy == "fixed":
+        for start in range(0,len(raw),BLOCK):
+            yield raw[start:start+BLOCK]
+        return
+    if strategy != "gear":
+        raise ValueError("unknown chunk strategy")
+    start = h = 0
+    for i,b in enumerate(raw,1):
+        h = ((h << 1) + GEAR[b]) & ((1<<64)-1)
+        n = i-start
+        if n >= MIN_CHUNK and ((h & 32767)==0 or n>=BLOCK):
+            yield raw[start:i]
+            start,h = i,0
+    if start<len(raw): yield raw[start:]
+
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
@@ -36,7 +56,7 @@ def canonical(obj):
 def converter_fingerprint():
     raw = CONVERTER.read_bytes()
     git_blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
-    if git_blob != BLOB:
+    if git_blob != BLOB or sha(raw) != CORE_SHA256:
         raise ValueError("CVNSS converter Git blob mismatch")
     return sha(raw)
 
@@ -85,7 +105,9 @@ def unpack_block(encoded, codec, length):
         raise ValueError("wrong block length")
     return raw
 
-def pack(path, documents, signing_key, recipient_public_key):
+def pack(path, documents, signing_key, recipient_public_key, *, strategy="fixed"):
+    if strategy not in ("fixed","gear"):
+        raise ValueError("unknown chunk strategy")
     if not isinstance(signing_key, MLDSA65PrivateKey) or not isinstance(recipient_public_key, MLKEM768PublicKey):
         raise TypeError("VIM1 requires ML-DSA-65 and ML-KEM-768")
     if not 0 < len(documents) <= MAX_DOCS:
@@ -104,8 +126,7 @@ def pack(path, documents, signing_key, recipient_public_key):
     for name, raw in sorted(documents.items()):
         doc_id = len(docs)
         ids = []
-        for start in range(0,len(raw),BLOCK):
-            data = raw[start:start+BLOCK]
+        for data in chunks(raw,strategy):
             digest = sha(data)
             if digest in seen:
                 ids.append(seen[digest])
@@ -170,6 +191,7 @@ class Vault:
             if canonical(self.meta)!=plain or self.meta["format"]!="VIM1":
                 raise ValueError("invalid manifest")
             self.base = self.file.tell()
+            self.blocks_read = 0
             self._validate()
         except BaseException:
             self.file.close()
@@ -184,7 +206,7 @@ class Vault:
         if m["developer"]!="Long Ngo" or m["converter_sha256"]!=converter_fingerprint():
             raise ValueError("unsupported language core")
         blocks,docs = m["blocks"],m["documents"]
-        if not 0<len(docs)<=MAX_DOCS or len(blocks)>MAX_TOTAL//BLOCK+MAX_DOCS:
+        if not 0<len(docs)<=MAX_DOCS or len(blocks)>MAX_TOTAL//MIN_CHUNK+MAX_DOCS:
             raise ValueError("invalid counts")
         offset = 0
         for b in blocks:
@@ -213,6 +235,7 @@ class Vault:
                 if len(g)!=3 or any(type(i) is not int or not 0<=i<len(docs) for i in ids) or ids!=sorted(set(ids)):
                     raise ValueError("invalid posting list")
     def _block(self,i):
+        self.blocks_read += 1
         b = self.meta["blocks"][i-1]
         self.file.seek(self.base+b["offset"])
         encoded = self.aead.decrypt(nonce(i),self._read(b["stored"]),block_aad(self.salt,i,b["sha256"]))
@@ -252,6 +275,8 @@ class Vault:
                 if len(hits)>=top_k:
                     break
         return hits
+    def stats(self):
+        return {"documents":len(self.docs),"unique_blocks":len(self.meta["blocks"]),"original_bytes":sum(d["size"] for d in self.docs.values()),"archive_bytes":os.fstat(self.file.fileno()).st_size,"blocks_read":self.blocks_read}
     def verify_all(self):
         for i in range(1,len(self.meta["blocks"])+1):
             self._block(i)

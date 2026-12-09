@@ -1,5 +1,5 @@
 # vim — Vietnamese Native AI Memory Engine
-**Phát triển: Long Ngo · v0.1.0 research prototype**
+**Phát triển: Long Ngo · v1.0.0-rc.1 research release candidate**
 Small Model — Large Compressed Memory — On-Demand Intelligence.
 
 Intelligence = Reasoning + Memory + Knowledge Retrieval + Action.
@@ -22,7 +22,7 @@ SHA-256 is integrity, not identity. ML-DSA-65 authenticates the manifest and hea
 See docs/VIM1.md and docs/SECURITY.md. The source attestation script generates a SHA-256 inventory and optionally signs/verifies it with a separately trusted ML-DSA key. No maintainer signature has been issued.
  
 ## Current limits
-Bounded, local, immutable snapshot; no filesystem extraction, remote service, FastCDC, Roaring, B27 codec integration, semantic embedding, journal, production crash recovery, or independent pentest. Fixed 64 KiB chunks, zlib/raw, exact dedup, Python trigram posting sets. Index resides in memory. Limits intentionally small; no production-readiness or compression superiority claims. API is a reference SDK, not a published package.
+Bounded, local, immutable snapshot; no filesystem extraction, remote service, FastCDC, Roaring, B27 codec integration, semantic embedding, journal, production crash recovery, or independent pentest. Fixed 64 KiB or independent Gear CDC (16–64 KiB) chunks, zlib/raw, exact dedup, Python trigram posting sets. Index resides in memory. Limits intentionally small; no production-readiness or compression superiority claims. API is a reference SDK, not a published package.
  
 ## Ecosystem
 CVNSS4.0/Bila-G2P -> VIM1 -> ViPath/KiFa -> TinyKk/ViNano -> ViCore/MCP.
@@ -37,3 +37,8 @@ python tools/attest.py sign source-manifest.json --key /secure/longngo.seed --si
 python tools/attest.py verify source-manifest.json --key /trusted/longngo.pub --signature source.sig
 ```
 The paths are examples, not provisioned keys. Test keys are ephemeral and do not attest Long Ngo's identity.
+
+## v1.0.0-rc.1 extensions
+MIT for original vim code; vendor converter remains Apache-2.0. CLI: `python vim_cli.py --help`. Generate keys in a new directory OUTSIDE the repository, protect the directory and seeds (Windows ACLs require operator verification). Never commit keys. `python vim_cli.py keygen ../vim-keys`. Pack: `python vim_cli.py pack memory.vim knowledge.txt --signer-seed ../vim-keys/signer.seed --recipient-public ../vim-keys/recipient.pub --strategy gear`. Read/search/info/verify accept `--trusted-signer ../vim-keys/signer.pub --recipient-seed ../vim-keys/recipient.seed`. SDK pack defaults fixed for compatibility; gear is independent CDC, not FastCDC. Legacy reader may reject new high chunk counts. 
+Local read-only MCP: `python -m pip install -r requirements-mcp.txt`; set VIM_ARCHIVE, VIM_TRUSTED_SIGNER, VIM_RECIPIENT_SEED to absolute paths then run `python vim_mcp.py` via stdio. No remote service or automatic tool actions. MCP requires interoperability testing. Benchmark: `python examples/bench.py` synthetic smoke data only. Website: `site/index.html`; serve with `python -m http.server 8000 --directory site`. Pages workflow requires Settings > Pages > GitHub Actions if not already enabled.
+See [release gates](docs/ROADMAP.md). No stable or audited claim.

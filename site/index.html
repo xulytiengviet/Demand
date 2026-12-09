@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="vim — Vietnamese Native AI Memory Engine. CVNSS4.0, queryable compression, post-quantum security."><title>vim / Vietnamese Native AI Memory Engine</title><link rel="stylesheet" href="style.css"></head><body>
+<header><a class="brand" href="#">vim<span>_</span></a><nav aria-label="Điều hướng"><a href="#architecture">Kiến trúc</a><a href="#security">Bảo mật</a><a href="#sdk">SDK</a><a href="#demo">Demo</a><a href="https://github.com/xulytiengviet/Demand">GitHub ↗</a></nav></header>
+<main><section class="hero"><p class="eyebrow">[ OPEN SOURCE / MIT / v1.0.0-rc.1 ]</p><pre class="logo" aria-label="vim">       _
+__   _(_)_ __ ___
+\\ \\ / / | '_ ` _ \\
+ \\ V /| | | | | | |
+  \\_/ |_|_| |_| |_|</pre><h1>Vietnamese Native<br>AI Memory Engine</h1><p class="lead">Nén tri thức. Truy xuất theo nhu cầu. Xác thực hậu lượng tử.<br>CVNSS4.0 làm lõi biểu diễn tiếng Việt, nguyên văn luôn được bảo toàn.</p><div class="actions"><a class="primary" href="#sdk">[ GET STARTED ]</a><a href="https://github.com/xulytiengviet/Demand">[ SOURCE CODE ]</a></div><p class="muted">Long Ngo / 2026 · Release candidate · chưa chứng nhận pentest</p></section>
+<section id="architecture"><h2>01 / ARCHITECTURE</h2><p>Intelligence = Reasoning + Memory + Retrieval + Action</p><pre class="diagram">SOURCE (GitHub / HF / local)
+             |
+      CVNSS4.0 projection
+             |
+  +----------+-----------+
+  | VIM1 encrypted index |
+  | chunks / SHA-256     |
+  | compressed payload   |
+  +----------+-----------+
+             |
+    selective retrieval
+             |
+      SDK / CLI / MCP
+             |
+         AI AGENT</pre><div class="grid"><article><h3>01. Lossless</h3><p>Khối 64 KiB hoặc Gear CDC 16–64 KiB, khử trùng lặp theo SHA-256, zlib/raw. Nguyên văn là nguồn chân lý.</p></article><article><h3>02. Native VI</h3><p>Ba chỉ mục: NFC casefold, không dấu và CVNSS4.0. Giao tập trigram rồi xác minh nội dung.</p></article><article><h3>03. Selective read</h3><p>Đọc chỉ mục đã xác thực, giải mã các tài liệu ứng viên. Không cần giải nén toàn bộ kho.</p></article><article><h3>04. Agent tools</h3><p>Python SDK, CLI và MCP stdio đọc-only. Tích hợp ViStream, KiFa, B27 ở giai đoạn tiếp theo.</p></article></div></section>
+<section id="security"><h2>02 / SECURITY &amp; PROVENANCE</h2><table><thead><tr><th>Primitive</th><th>Purpose</th></tr></thead><tbody><tr><td>SHA-256</td><td>Integrity / dedup / source fingerprint</td></tr><tr><td>ML-DSA-65</td><td>FIPS 204 · trusted signature</td></tr><tr><td>ML-KEM-768</td><td>FIPS 203 · key encapsulation</td></tr><tr><td>HKDF-SHA256</td><td>Key derivation</td></tr><tr><td>AES-256-GCM</td><td>Encrypted payload and index</td></tr></tbody></table><p>Chữ ký ML-DSA phải được xác minh bằng khóa công khai đáng tin cậy. SHA-256 không tự xác thực danh tính Long Ngo. Chưa phát hành chữ ký cá nhân của tác giả.</p><p><a href="https://github.com/xulytiengviet/Demand/blob/main/docs/SECURITY.md">[ THREAT MODEL ]</a> <a href="https://github.com/xulytiengviet/Demand/blob/main/docs/VIM1.md">[ VIM1 FORMAT ]</a> <a href="https://github.com/xulytiengviet/Demand/blob/main/tools/attest.py">[ ATTESTATION ]</a></p></section>
+<section id="sdk"><h2>03 / QUICK START</h2><p>Python 3.10+ / Node.js 22+ / local keys</p><pre><code>git clone https://github.com/xulytiengviet/Demand.git
+cd Demand
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python examples/demo.py
+python examples/bench.py</code></pre><p>CLI: <code>python vim_cli.py --help</code> · MCP: <code>python vim_mcp.py</code> (cài requirements-mcp.txt và cấu hình biến môi trường).</p><a href="https://github.com/xulytiengviet/Demand/blob/main/README.md">[ FULL SDK DOCUMENTATION ]</a></section>
+<section id="demo"><h2>04 / LOCAL TEXT LAB</h2><p>Demo chỉ chạy trên trình duyệt: SHA-256 và tìm kiếm tiếng Việt không dấu. Không mô phỏng chữ ký PQC hay đọc tệp VIM1.</p><label for="text">Dữ liệu gốc</label><textarea id="text" rows="4" maxlength="20000">Tôi yêu tiếng Việt. Nghiên cứu trí tuệ nhân tạo và CVNSS4.0.</textarea><label for="query">Truy vấn</label><input id="query" maxlength="1024" value="tieng viet"><button id="run">[ RUN LOCAL QUERY ]</button><pre id="output" role="status" aria-live="polite">ready.</pre></section>
+<section id="benchmark"><h2>05 / BENCHMARK &amp; STATUS</h2><p>Đo dung lượng kho gồm chỉ mục, thời gian đóng gói, độ trễ truy vấn và số khối đã đọc. Không tuyên bố vượt ZIP/ZSTD/HyperFold khi chưa có thử nghiệm cùng dữ liệu và phần cứng.</p><pre>python examples/bench.py</pre><p><a href="https://github.com/xulytiengviet/Demand/actions">[ LIVE CI ]</a> <a href="https://github.com/xulytiengviet/Demand/blob/main/docs/ROADMAP.md">[ RELEASE GATES ]</a></p><table><tbody><tr><td>Implemented</td><td>VIM1, PQC, SHA-256, query, Gear CDC, CLI, local MCP source</td></tr><tr><td>Pending validation</td><td>New RC CI, MCP interoperability, benchmarks, independent audit</td></tr><tr><td>Future</td><td>B27, FastCDC, LOUDS/Roaring, CoW journal, semantic index, Rust/WASM, remote gateway</td></tr></tbody></table></section>
+</main><footer><p>© 2026 Long Ngo · MIT (vim) · Apache-2.0 (vendored converter)</p><p>CVNSS4.0: Kiều Trường Lâm &amp; Trần Tư Bình · 1850/2020/QTG, 25/03/2020.</p><a href="https://github.com/xulytiengviet/Demand/blob/main/LICENSE">LICENSE</a> / <a href="https://github.com/xulytiengviet/Demand">SOURCE</a></footer><script src="lab.js" defer></script></body></html>

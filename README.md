@@ -27,3 +27,13 @@ Bounded, local, immutable snapshot; no filesystem extraction, remote service, Fa
 ## Ecosystem
 CVNSS4.0/Bila-G2P -> VIM1 -> ViPath/KiFa -> TinyKk/ViNano -> ViCore/MCP.
 B27, Vcorplus and ViStream are future integration targets, not bundled implementations.
+
+## Source integrity and maintainer attestation
+[Published SHA-256 inventory](docs/source-sha256-v0.1.0.json) covers the original implementation commit named in that file, not subsequent fixes. `tools/attest.py manifest` hashes exact Git blobs from HEAD, independent of checkout line endings. Sign only a reviewed commit using a private ML-DSA-65 seed stored outside the repo; use an independently authenticated raw public key to verify. Example commands:
+
+```sh
+python tools/attest.py manifest source-manifest.json
+python tools/attest.py sign source-manifest.json --key /secure/longngo.seed --signature source.sig
+python tools/attest.py verify source-manifest.json --key /trusted/longngo.pub --signature source.sig
+```
+The paths are examples, not provisioned keys. Test keys are ephemeral and do not attest Long Ngo's identity.

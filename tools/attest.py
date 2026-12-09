@@ -8,14 +8,19 @@ from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PrivateKey,ML
 ROOT=Path(__file__).resolve().parents[1]
 CTX=b"vim/source-attestation/v1"
 def inventory():
-    paths=subprocess.check_output(["git","-C",str(ROOT),"ls-files","-z"]).decode("utf-8").split("\0")
+    def git(*args):
+        return subprocess.check_output(["git","-C",str(ROOT),*args])
+    revision=git("rev-parse","HEAD").decode("ascii").strip()
+    entries=git("ls-tree","-r","-z",revision).split(b"\0")
     files={}
-    for name in sorted(filter(None,paths)):
-        p=ROOT/name
-        if p.is_symlink() or not p.is_file() or not p.resolve().is_relative_to(ROOT):
-            raise ValueError("unsafe source file")
-        files[name]=hashlib.sha256(p.read_bytes()).hexdigest()
-    return json.dumps({"project":"vim","developer":"Long Ngo","files":files},ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
+    for entry in filter(None,entries):
+        meta,name=entry.split(b"\t",1)
+        mode,kind,oid=meta.decode("ascii").split()
+        if kind!="blob" or mode not in ("100644","100755"):
+            raise ValueError("non-regular source entry")
+        files[name.decode("utf-8")]=hashlib.sha256(git("cat-file","blob",oid)).hexdigest()
+    return json.dumps({"project":"vim","developer":"Long Ngo","commit":revision,"files":files},ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("action",choices=["manifest","sign","verify"])
@@ -30,7 +35,7 @@ def main():
         p.error("--key and --signature are required")
     raw=a.manifest.read_bytes()
     if raw!=inventory():
-        raise ValueError("source manifest differs from current tracked files")
+        raise ValueError("source manifest differs from current committed snapshot")
     if a.action=="sign":
         if a.key.resolve().is_relative_to(ROOT):
             raise ValueError("keep private seed outside the repository")

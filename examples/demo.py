@@ -1,4 +1,5 @@
 import sys
+sys.stdout.reconfigure(encoding="utf-8")
 from pathlib import Path
 from tempfile import TemporaryDirectory
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))

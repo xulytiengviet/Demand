@@ -1,0 +1,23 @@
+{
+  "project": "vim",
+  "developer": "Long Ngo",
+  "commit": "5b87d9808e2fb5e1a3e63f637b1fc25162e56b62",
+  "algorithm": "SHA-256",
+  "status": "unsigned integrity inventory; not identity attestation",
+  "files": {
+    ".gitattributes": "a1c80af50d973d3e471d7f82d5d4380c771a7190985722ee6356388be288f87d",
+    ".github/workflows/ci.yml": "24d6f33bec0a621724dded0f872dba0ba25649e5e6c498c726a056b156931e7d",
+    ".gitignore": "5780e28f528e3e765755ffa55c37cf6169946da81476db4bf93a1e5401968945",
+    "README.md": "9c6212091679b99d5579f916bbb4f237e4afc27f71a20d2bc98e122bd090e4cb",
+    "docs/SECURITY.md": "b54fd85a53e1b1ca3f97db14e2d5d6f1eb72f5b131c9cb6f85c4b8cfb46a0608",
+    "docs/VIM1.md": "7c12f24c377a9163745c8836a50e14fa170d942abad0d7feebf7a105f7be04aa",
+    "examples/demo.py": "b17e952c5efdad9fe53a6deea1abae88e87dd295cf5dae8979547bd55f323707",
+    "requirements.txt": "c53fc70b31d877ff9d9d95a2366021337e4b2df6b5ee8ce16e0656ec35d90bf6",
+    "tests/test_vim.py": "3a14bfe9584e715bfe79fa0f1d04676ba1181f417a66d602edb45180f9b7b17b",
+    "tools/attest.py": "b5df9db3deb9528082dd5df96db8286b5b685f57f15301d800492a6d6b1277d2",
+    "vendor/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "vendor/README.md": "55b891ffea6d6a459a272d9c09e40f410807d5ea6badebc051f319fe88bb6c5e",
+    "vendor/converter.cjs": "8137cdf0949444f5e7cec215befc9391d768701c9dafc5f93adcf3d0e58ba708",
+    "vim_engine.py": "4a80573deeb9674887f303c1bf398587d690fcc203e5c831a6ad97c7127445ac"
+  }
+}

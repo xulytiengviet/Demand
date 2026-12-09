@@ -1,0 +1,1 @@
+Unmodified Bila-G2P converter, source https://github.com/xulytiengviet/bila-g2p/blob/main/docs/sdk/converter.js ; Git blob 1d9d336bf19d8aa59807761cf02f99f35718748e. Filename changed to .cjs only. Apache-2.0, see LICENSE. CVNSS4.0 rules are not redefined by vim.

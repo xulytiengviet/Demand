@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.vim
+*.seed
+*.pem
+*.sig
+source-manifest.json
+.venv/

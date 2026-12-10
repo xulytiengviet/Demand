@@ -28,6 +28,7 @@ jobs:
       - run: node tests/vim-codec.test.mjs
         env:
           B27_REFERENCE: ${{ github.workspace }}/.b27-reference/b27.cjs
+      - run: node tests/bench-web.mjs
       - run: python -m unittest discover -s tests -v
       - run: python examples/demo.py
       - run: python tools/attest.py manifest source-manifest.json

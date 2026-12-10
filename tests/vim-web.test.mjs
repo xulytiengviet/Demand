@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {pack,open,sha256,BLOCK} from '../site/vim-web.mjs';
+const a=new TextEncoder().encode('Tôi yêu tiếng Việt. '.repeat(4000)),b=Uint8Array.of(255,0,42);
+const bytes=await pack([{name:'a.txt',bytes:a},{name:'copy.txt',bytes:a},{name:'b.bin',bytes:b},{name:'empty',bytes:new Uint8Array()}]);
+const v=await open(bytes);
+assert.equal(v.stats().blocksRead,0);assert.equal(v.stats().uniqueBlocks,Math.ceil(a.length/BLOCK)+1);
+assert.deepEqual(await v.read('b.bin'),b);assert.equal(v.stats().blocksRead,1);
+assert.deepEqual(await v.read('a.txt'),a);assert.deepEqual(await v.search('tieng viet'),['a.txt','copy.txt']);assert.equal(await v.verify(),true);
+assert.equal(v.list()[0].sha256,await sha256(a));
+let bad=bytes.slice();bad[44]^=1;await assert.rejects(open(bad));await assert.rejects(open(bytes.slice(0,-1)));
+bad=bytes.slice();bad[bad.length-1]^=1;const corrupt=await open(bad);await assert.rejects(corrupt.read('b.bin'));
+await assert.rejects(pack([{name:'../bad',bytes:b}]));await assert.rejects(pack([{name:'a',bytes:b},{name:'a',bytes:b}]));
+console.log('VIMWEB1 roundtrip, dedup, selective read, search, tamper, bounds OK');

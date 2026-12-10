@@ -13,6 +13,12 @@ def integer(n,a,b): return type(n) is int and a<=n<=b
 def digest(s): return isinstance(s,str) and re.fullmatch("[0-9a-f]{64}",s) is not None
 def read_web(path):
     with open(path,"rb") as f: data=f.read(MAX_TOTAL+MAX_META+45)
+    if data[:8]==b"VIMWEB2\n":
+        import base64,subprocess
+        p=subprocess.run(["node",str(Path(__file__).resolve().with_name("vim_web_decode.mjs")),str(Path(path).resolve())],capture_output=True,timeout=120,check=True)
+        pairs=json.loads(p.stdout);result={name:base64.b64decode(value,validate=True) for name,value in pairs}
+        need(len(result)==len(pairs) and 0<len(result)<=MAX_DOCS and all(len(v)<=MAX_DOC for v in result.values()) and sum(map(len,result.values()))<=MAX_TOTAL)
+        return result
     need(44<=len(data)<=MAX_TOTAL+MAX_META+44 and data[:8]==b"VIMWEB1\n")
     n=struct.unpack_from(">I",data,8)[0];need(1<=n<=MAX_META and 44+n<=len(data))
     raw=data[44:44+n];need(sha(raw)==data[12:44].hex())

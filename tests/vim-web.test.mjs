@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {pack,open,sha256,BLOCK} from '../site/vim-web.mjs';
 const a=new TextEncoder().encode('Tôi yêu tiếng Việt. '.repeat(4000)),b=Uint8Array.of(255,0,42);
-const bytes=await pack([{name:'a.txt',bytes:a},{name:'copy.txt',bytes:a},{name:'b.bin',bytes:b},{name:'empty',bytes:new Uint8Array()}]);
+const bytes=await pack([{name:'a.txt',bytes:a},{name:'copy.txt',bytes:a},{name:'b.bin',bytes:b},{name:'empty',bytes:new Uint8Array()}],{legacyFormat:true});
 const v=await open(bytes);
 assert.equal(v.stats().blocksRead,0);assert.equal(v.stats().uniqueBlocks,Math.ceil(a.length/BLOCK)+1);
 assert.deepEqual(await v.read('b.bin'),b);assert.equal(v.stats().blocksRead,1);

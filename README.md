@@ -45,3 +45,6 @@ See [release gates](docs/ROADMAP.md). No stable or audited claim.
 
 ## Archive Studio / ViOS
 [Online studio](https://xulytiengviet.github.io/Demand/#studio) works locally in Chromium; selects, packs, downloads, reopens, searches and restores files. [VIMWEB1 format](docs/VIMWEB1.md). Portable .vimw is integrity-only (not encrypted/signed). Convert to authenticated VIM1 with `python vim_web_bridge.py memory.vimw memory.vim --signer-seed ../vim-keys/signer.seed --recipient-public ../vim-keys/recipient.pub`. Same browser modules in ViOS. No upload to server, no host shell access. Search scans UTF-8 text, not an inverted index. Keep original archives and keys separately.
+
+## Adaptive browser compression
+VIMWEB2 (vim.web/2) adds compressed metadata, B27F browser implementation based on pinned B27 record spec, CVNSS exact inverse check, and a distinct vios.trit/1 pack5 record profile. FAST/BALANCED/DEEP; RAW/DEFLATE fallback. Browser Brotli optional; avoid it for cross-runtime portability unless supported on reader. Existing VIMWEB1 readable; UI chooses smaller of legacy and new container. No guaranteed reduction. [Format](docs/VIMWEB2.md). Python bridge requires Node 22 for V2. No B27N/WASM claim.

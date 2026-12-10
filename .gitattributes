@@ -1,3 +1,5 @@
 vendor/converter.cjs -text
 *.py text eol=lf
 *.md text eol=lf
+
+site/cvnss-core.mjs -text

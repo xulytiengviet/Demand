@@ -30,7 +30,7 @@ export async function pack(files,{mode='balanced',legacyFormat=false}={}){
       if(!legacyFormat&&mode!=='fast'){
         await choose('b27f',await b27f(raw));
         await choose('trit',await tritCodec(raw));
-        if(mode==='deep'){await choose('b27f',await b27f(raw,'ascii'));if(typeof CompressionStream!=='undefined'){let bro=null;try{bro=await streamCodec(raw,'brotli',true,BLOCK+1024)}catch{}if(bro){try{const back=await streamCodec(bro,'brotli',false,raw.length);if(await sha256(back)===sha)await choose('brotli',bro)}catch{}}}}
+        if(mode==='deep')await choose('b27f',await b27f(raw,'ascii'));
       }
       const id=blocks.length;
       seen.set(sha,id);ids.push(id);blocks.push({sha256:sha,size:raw.length,offset,stored:stored.length,codec});payload.push(stored);offset+=stored.length;
@@ -54,7 +54,7 @@ export async function open(input){
   check(v1||(m.tritAbi===TRIT_ABI&&m.cvnssSha256===CVNSS_SHA256),'Language ABI mismatch');
   check(integer(m.documents.length,1,MAX_DOCS)&&m.blocks.length<=MAX_TOTAL/BLOCK+MAX_DOCS,'Quá nhiều mục');
   let offset=0,total=0;const docs=new Map();
-  for(const b of m.blocks){check(b&&digestOK(b.sha256)&&integer(b.size,1,BLOCK)&&integer(b.stored,1,b.size)&&b.offset===offset&&(b.codec==='raw'?b.stored===b.size:(v1?['deflate']:['deflate','b27f','trit','brotli']).includes(b.codec)&&b.stored<b.size),'Block không hợp lệ');offset+=b.stored;}
+  for(const b of m.blocks){check(b&&digestOK(b.sha256)&&integer(b.size,1,BLOCK)&&integer(b.stored,1,b.size)&&b.offset===offset&&(b.codec==='raw'?b.stored===b.size:(v1?['deflate']:['deflate','b27f','trit']).includes(b.codec)&&b.stored<b.size),'Block không hợp lệ');offset+=b.stored;}
   check(44+n+offset===bytes.length,'Archive bị cắt hoặc có dữ liệu thừa');
   const used=new Set();
   for(const d of m.documents){check(d&&nameOK(d.name)&&!docs.has(d.name)&&digestOK(d.sha256)&&integer(d.size,0,MAX_DOC)&&Array.isArray(d.blocks)&&d.blocks.length===Math.ceil(d.size/BLOCK),'Document không hợp lệ');let size=0;
@@ -64,11 +64,11 @@ export async function open(input){
   check(used.size===m.blocks.length,'Block không tham chiếu');
   let blocksRead=0;
   async function read(name){const d=docs.get(name);check(d,'Không tìm thấy file');const parts=[];for(const id of d.blocks){const b=m.blocks[id],stored=bytes.subarray(44+n+b.offset,44+n+b.offset+b.stored);blocksRead++;
-      const raw=b.codec==='raw'?stored.slice():b.codec==='b27f'?await readB27F(stored,b.size):b.codec==='trit'?await readTrit(stored,b.size):b.codec==='brotli'?await streamCodec(stored,'brotli',false,b.size):await transform(stored,'unpack',b.size);check(raw.length===b.size&&await sha256(raw)===b.sha256,'SHA-256 block không khớp');parts.push(raw)
+      const raw=b.codec==='raw'?stored.slice():b.codec==='b27f'?await readB27F(stored,b.size):b.codec==='trit'?await readTrit(stored,b.size):await transform(stored,'unpack',b.size);check(raw.length===b.size&&await sha256(raw)===b.sha256,'SHA-256 block không khớp');parts.push(raw)
     }const result=concat(parts);check(await sha256(result)===d.sha256,'SHA-256 file không khớp');return result}
   return Object.freeze({list:()=>m.documents.map(({name,size,sha256})=>({name,size,sha256})),read,
     stats:()=>({abi:m.abi,documents:docs.size,uniqueBlocks:m.blocks.length,originalBytes:total,archiveBytes:bytes.length,payloadBytes:offset,metadataBytes:44+n,savedBytes:total-bytes.length,codecs:m.blocks.reduce((a,b)=>(a[b.codec]=(a[b.codec]||0)+1,a),{}),blocksRead}),
     async verify(){for(const name of docs.keys())await read(name);return true},
-    async search(query,mode='folded'){check(['folded','cvss','exact'].includes(mode),'Search mode');const norm=mode==='cvss'?s=>cvss(s.normalize('NFC').toLowerCase()):mode==='exact'?s=>s.normalize('NFC').toLowerCase():fold;check(typeof query==='string'&&query.trim()&&query.length<=1024,'Truy vấn không hợp lệ');const q=norm(query);check(q.length,'Truy vấn rỗng');const hits=[];for(const name of docs.keys()){let t;try{t=dec.decode(await read(name))}catch(e){if(e instanceof TypeError)continue;throw e}if(norm(t).includes(q))hits.push(name)}return hits}
+    async search(query,mode='folded'){check(['folded','cvss','exact'].includes(mode),'Search mode');const norm=mode==='cvss'?s=>cvss(s.normalize('NFC').toLowerCase()):mode==='exact'?s=>s.normalize('NFC').toLowerCase():fold;check(typeof query==='string'&&query.trim()&&query.length<=1024,'Truy vấn không hợp lệ');const q=norm(query);check(q.length,'Truy vấn rỗng');const hits=[];for(const name of docs.keys()){const verified=await read(name);let t;try{t=dec.decode(verified)}catch(e){if(e instanceof TypeError)continue;throw e}if(norm(t).includes(q))hits.push(name)}return hits}
   })
 }

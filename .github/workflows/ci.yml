@@ -19,7 +19,15 @@ jobs:
           node-version: '22'
       - run: python -m pip install -r requirements.txt
       - run: node tests/vim-web.test.mjs
+      - uses: actions/checkout@v4
+        with:
+          repository: xulytiengviet/B27
+          ref: 8965d7d287bcd1c4e1613bfc43576e53bed5bedc
+          path: .b27-reference
+          persist-credentials: false
       - run: node tests/vim-codec.test.mjs
+        env:
+          B27_REFERENCE: ${{ github.workspace }}/.b27-reference/b27.cjs
       - run: python -m unittest discover -s tests -v
       - run: python examples/demo.py
       - run: python tools/attest.py manifest source-manifest.json

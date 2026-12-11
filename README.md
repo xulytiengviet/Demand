@@ -1,5 +1,5 @@
 # vim — Vietnamese Native AI Memory Engine
-**Phát triển: Long Ngo · v1.0.0-rc.1 research release candidate**
+**Phát triển: Long Ngo · v1.2.0-rc.1 research release candidate**
 Small Model — Large Compressed Memory — On-Demand Intelligence.
 
 Intelligence = Reasoning + Memory + Knowledge Retrieval + Action.
@@ -48,3 +48,6 @@ See [release gates](docs/ROADMAP.md). No stable or audited claim.
 
 ## Adaptive browser compression
 VIMWEB2 (vim.web/2) adds compressed metadata, B27F browser implementation based on pinned B27 record spec, CVNSS exact inverse check, and a distinct vios.trit/1 pack5 record profile. FAST/BALANCED/DEEP; RAW/DEFLATE fallback. All emitted codecs use DEFLATE or raw; Brotli is deliberately excluded for Chromium/Node portability. Existing VIMWEB1 readable; UI chooses smaller of legacy and new container. No guaranteed reduction. [Format](docs/VIMWEB2.md). Python bridge requires Node 22 for V2. No B27N/WASM claim.
+
+## CVNSS-first Agent profile (v1.2 RC)
+New recommended AI data contract: [vim.agent/1](docs/VIM-AGENT.md). Identical logical catalog for .vim and .vimw, explicit .cvss input (no CQN conversion), original SVG code and optional CVNSS captions. Qwen-SVG-inspired typed source adapter; no rendering/model inference. Browser defaults to agent profile; legacy remains available. Native CLI: python vim_agent.py --help. Native SDK and read-only MCP agent_* tools. Direct CVNSS search, separate from legacy CQN projection. ASCII checks do not certify GOLD or tokenizer/model compatibility. Limits and RC validation gates remain.

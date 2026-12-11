@@ -116,6 +116,9 @@ def pack(path, documents, signing_key, recipient_public_key, *, strategy="fixed"
         raise ValueError("invalid document")
     if sum(map(len,documents.values())) > MAX_TOTAL:
         raise ValueError("input exceeds reference budget")
+    from vim_agent import CATALOG, validate_package
+    agent = validate_package(documents) if CATALOG in documents else None
+    agent_types = {d["name"]:d["type"] for d in agent["entries"]} if agent else {}
     fingerprint = converter_fingerprint()
     secret, kem = recipient_public_key.encapsulate()
     salt = os.urandom(32)
@@ -141,12 +144,16 @@ def pack(path, documents, signing_key, recipient_public_key, *, strategy="fixed"
             seen[digest] = i
             ids.append(i)
         docs.append({"name":name,"size":len(raw),"sha256":sha(raw),"blocks":ids})
+        if agent and agent_types.get(name)!="cvnss-text":
+            continue
         try:
             text = raw.decode("utf-8")
         except UnicodeDecodeError:
             continue
         for mode in MODES:
             index = indices[mode]
+            if agent and mode!="exact":
+                continue
             for gram in grams(normalize(text,mode)):
                 if gram not in index and len(index)>=MAX_TERMS:
                     raise ValueError("index term budget exceeded")
@@ -252,6 +259,9 @@ class Vault:
     def search(self,query,mode="folded",top_k=5):
         if not isinstance(query,str) or not 0<len(query)<=1024 or type(top_k) is not int or not 1<=top_k<=MAX_DOCS:
             raise ValueError("invalid query bounds")
+        from vim_agent import CATALOG, ascii_text
+        if CATALOG in self.docs and (mode!="exact" or not ascii_text(query)):
+            raise ValueError("Agent archive requires direct CVNSS exact query")
         q = normalize(query,mode)
         if not q:
             raise ValueError("empty normalized query")
@@ -266,6 +276,8 @@ class Vault:
         hits = []
         for i in sorted(candidates):
             d = self.meta["documents"][i]
+            if CATALOG in self.docs and not d["name"].endswith(".cvss"):
+                continue
             try:
                 text = self.read(d["name"]).decode("utf-8")
             except UnicodeDecodeError:

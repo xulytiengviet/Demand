@@ -33,14 +33,15 @@ function same(a,b){
 }
 export async function makeAgentFiles(files){
  checkCore();need(Array.isArray(files)&&files.length>0&&files.length<MAX_DOCS,'Agent file count');
- const names=new Set(), entries=[];let total=0;
+ const names=new Set(), entries=[], snapshot=[];let total=0;
  for(const f of files){
   need(nameOK(f.name)&&kind(f.name)&&!names.has(f.name)&&f.bytes instanceof Uint8Array&&f.bytes.length<=MAX_DOC,'Invalid agent file');
-  names.add(f.name);total+=f.bytes.length;need(total<=MAX_TOTAL,'Agent total budget');textOf(f.bytes,kind(f.name));
+  names.add(f.name);total+=f.bytes.length;need(total<=MAX_TOTAL,'Agent total budget');textOf(f.bytes,kind(f.name));snapshot.push({name:f.name,bytes:f.bytes.slice()});
  }
- const ordered=[...files].sort((a,b)=>cmp(a.name,b.name));
+ const ordered=snapshot.sort((a,b)=>cmp(a.name,b.name));
  for(const f of ordered)entries.push(record(f.name,f.bytes.length,await sha256(f.bytes),names));
- const bytes=enc.encode(JSON.stringify(metadata(entries)));
+ const canonical=x=>Array.isArray(x)?x.map(canonical):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x;
+ const bytes=enc.encode(JSON.stringify(canonical(metadata(entries))));
  need(bytes.length<=MAX_DOC&&total+bytes.length<=MAX_TOTAL,'Agent catalog budget');
  return [...ordered,{name:CATALOG,bytes}];
 }

@@ -15,5 +15,6 @@ await assert.rejects(()=>v.search('vidf','cvss'));
 await assert.rejects(()=>packAgent([{name:'x.cvss',bytes:b('tiếng Việt')}]));
 const bad=await makeAgentFiles(files);bad[0].bytes=b('changed');
 await assert.rejects(async()=>agentView(await open(await pack(bad,{mode:'fast'}))));
+assert.equal(new TextDecoder().decode(files[0].bytes),'toiy iwy tizb vidf.');
 assert.deepEqual(p,await packAgent(files.slice().reverse()));
 console.log('Agent profile: OK');
